@@ -296,7 +296,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required String descricao,
   }) {
 
-    // HOVER APLICADO AQUI
+    // HOVER
     return HoverCard(
       child: Card(
         margin: EdgeInsets.zero,
@@ -369,7 +369,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required String descricao,
   }) {
 
-    // HOVER APLICADO AQUI TAMBÉM
+    // HOVER 
     return HoverCard(
       child: Card(
         margin: EdgeInsets.zero,

@@ -24,11 +24,11 @@ class MyApp extends StatelessWidget {
         return MaterialApp(
           title: 'Italy Guide',
 
-          // SEUS TEMAS CONTINUAM EXATAMENTE OS MESMOS
+          
           theme: AppTheme.lightTheme(),
           darkTheme: AppTheme.darkTheme(),
 
-          // ESSA É A PARTE NOVA:
+          
           themeMode: themeController.temaAtual,
 
           home: const LoginScreen(),
