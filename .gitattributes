@@ -1,0 +1,6 @@
+# Flutter — arquivos de suporte das plataformas
+windows/** linguist-generated
+linux/** linguist-generated
+
+# Identificar arquivos Dart
+*.dart linguist-language=Dart
