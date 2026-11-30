@@ -1,7 +1,6 @@
 # Italy Guide
 
-Guia de turismo em Flutter conectado à API da disciplina. O catálogo pode ser
-consultado como visitante. Com uma conta da API, é possível cadastrar lugares,
+Guia de turismo em Flutter conectado à API da disciplina. Com uma conta da API, é possível cadastrar lugares,
 enviar fotos e sincronizar favoritos. O login Google usa o Firebase, com
 favoritos salvos no aparelho por conta Google.
 

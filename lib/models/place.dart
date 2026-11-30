@@ -34,6 +34,7 @@ class Place {
     return point == null ? null : '${point.latitude},${point.longitude}';
   }
 
+  // Lugares antigos podem vir sem coordenadas. Nesse caso, continuam na lista sem marcador.
   static LatLng? _position(Map<String, dynamic> json) {
     final lat = double.tryParse(json['latitude'].toString());
     final lng = double.tryParse(json['longitude'].toString());

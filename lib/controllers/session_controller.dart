@@ -17,11 +17,12 @@ class SessionController extends ChangeNotifier {
   bool get signedIn => token != null || googleUser != null;
   FirebaseAuth? _firebase;
 
+  // Ao abrir o app, recupero o token da API e verifico se já existe uma sessão Google.
   Future<void> restore() async {
     try {
       token = await _storage.read(key: _key);
     } on Exception {
-      // The user can sign in again if secure storage is unavailable.
+      // Se a sessão salva não puder ser lida, deixo a tela de entrada disponível.
     }
     try {
       const appId = String.fromEnvironment('FIREBASE_APP_ID');
@@ -48,13 +49,14 @@ class SessionController extends ChangeNotifier {
         googleUser = await _firebase!.authStateChanges().first;
       }
     } on Exception {
-      // Email sign-in remains available on builds without Firebase configuration.
+      // Sem configuração do Firebase, ainda posso entrar por e-mail.
     } finally {
       loading = false;
       notifyListeners();
     }
   }
 
+  // A API valida o e-mail e a senha. Guardo o token no armazenamento seguro.
   Future<void> login(String email, String password) async {
     final accessToken = await api.login(email, password);
     await _storage.write(key: _key, value: accessToken);
@@ -62,6 +64,7 @@ class SessionController extends ChangeNotifier {
     notifyListeners();
   }
 
+  // O Google identifica a conta e o Firebase valida a credencial e mantém a sessão.
   Future<void> loginWithGoogle() async {
     final firebase = _firebase;
     if (firebase == null) {
@@ -89,16 +92,17 @@ class SessionController extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Apago o token local ou encerro a sessão do Firebase, conforme o tipo de login.
   Future<void> logout() async {
     if (token != null) await _storage.delete(key: _key);
     if (googleUser != null) {
       await _firebase!.signOut();
       if (!kIsWeb) {
-        // Firebase controls the session even if clearing the account chooser fails.
+        // O Firebase encerra a sessão antes de limpar a seleção da conta Google.
         try {
           await GoogleSignIn().signOut();
         } on Exception {
-          // The Firebase session has already ended.
+          // A sessão já foi encerrada mesmo se a limpeza da conta falhar.
         }
       }
     }

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:italyguide/controllers/session_controller.dart';
 import 'package:italyguide/controllers/theme_controller.dart';
@@ -111,7 +112,7 @@ void main() {
     }, _client);
   });
 
-  testWidgets('visitor opens catalog and place details from app entry point', (
+  testWidgets('authenticated user opens the catalog and place details', (
     tester,
   ) async {
     await http.runWithClient(() async {
@@ -120,14 +121,21 @@ void main() {
           providers: [
             ChangeNotifierProvider(create: (_) => ThemeController()),
             ChangeNotifierProvider(
-              create: (_) => SessionController()..loading = false,
+              create: (_) => SessionController()
+                ..loading = false
+                ..token = 'access',
             ),
           ],
           child: const app.MyApp(),
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Explorar como visitante'));
+      await tester.scrollUntilVisible(
+        find.text('Explorar Itália'),
+        350,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Explorar Itália'));
       await tester.pumpAndSettle();
       expect(find.text('Coliseu'), findsOneWidget);
       await tester.tap(find.text('Coliseu'));

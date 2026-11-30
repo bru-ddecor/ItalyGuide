@@ -3,6 +3,7 @@ import 'package:latlong2/latlong.dart';
 
 import 'guide_api.dart';
 
+// Confiro se o GPS está ligado, peço permissão de uso e leio a posição atual.
 Future<LatLng> currentLocation() async {
   if (!await Geolocator.isLocationServiceEnabled()) {
     throw const GuideException('Ative a localização do dispositivo.');

@@ -21,6 +21,7 @@ class GuideApi {
   static const host = 'guia.liliaborges.com.br';
   static const timeout = Duration(seconds: 20);
 
+  // Centralizo as requisições JSON e envio o token Bearer nas rotas protegidas.
   Future<dynamic> _request(
     String method,
     String path, {
@@ -38,6 +39,7 @@ class GuideApi {
     return _send(request);
   }
 
+  // Limito o tempo de espera e trato o erro da API antes de devolver os dados para a tela.
   Future<dynamic> _send(http.BaseRequest request) async {
     final client = http.Client();
     try {
@@ -75,6 +77,7 @@ class GuideApi {
 
   dynamic _data(dynamic json) => json is Map ? json['data'] ?? json : json;
 
+  // Envio e-mail e senha para obter o token que autoriza as próximas requisições.
   Future<String> login(String email, String password) async {
     final json = await _request(
       'POST',
@@ -89,6 +92,7 @@ class GuideApi {
     throw const GuideException('O servidor não retornou o token de acesso.');
   }
 
+  // Envio os dados da conta. A API recebe a foto do perfil como URL.
   Future<void> register(
     String name,
     String email,
@@ -107,11 +111,13 @@ class GuideApi {
     );
   }
 
+  // Busco as categorias que aparecem no cadastro e no filtro.
   Future<List<Category>> categories() async {
     final data = _data(await _request('GET', '/categorias')) as List;
     return data.cast<Map<String, dynamic>>().map(Category.fromJson).toList();
   }
 
+  // Percorro as páginas da API e uso o ID para evitar lugares duplicados.
   Future<List<Place>> places() async {
     const pageSize = 50;
     final byId = <int, Place>{};
@@ -136,6 +142,7 @@ class GuideApi {
     }
   }
 
+  // Cadastro os dados e recupero o ID usado na rota de envio da foto.
   Future<int> createPlace(
     String token,
     String name,
@@ -162,6 +169,7 @@ class GuideApi {
     throw const GuideException('O servidor não retornou o código do lugar.');
   }
 
+  // Envio o arquivo no campo foto com multipart/form-data e informo o tipo de imagem.
   Future<void> uploadPhoto(String token, int placeId, XFile photo) async {
     final request = http.MultipartRequest(
       'POST',
@@ -184,6 +192,7 @@ class GuideApi {
     await _send(request);
   }
 
+  // Uso somente os IDs para saber rapidamente se cada lugar está favoritado.
   Future<Set<int>> favorites(String token) async {
     final data =
         _data(await _request('GET', '/favoritos', token: token)) as List;
@@ -194,6 +203,7 @@ class GuideApi {
     };
   }
 
+  // POST adiciona o favorito e DELETE remove o mesmo lugar.
   Future<void> setFavorite(String token, int id, bool selected) async {
     await _request(
       selected ? 'POST' : 'DELETE',

@@ -48,6 +48,7 @@ class _CreatePlaceScreenState extends State<CreatePlaceScreen> {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
+  // A mesma função recebe a origem da foto, que pode ser a câmera ou a galeria.
   Future<void> _choose(ImageSource source) async {
     try {
       final file = await _picker.pickImage(
@@ -61,6 +62,7 @@ class _CreatePlaceScreenState extends State<CreatePlaceScreen> {
     }
   }
 
+  // Preencho latitude e longitude com o GPS. Também dá para informar os valores à mão.
   Future<void> _locate() async {
     setState(() => _busy = true);
     try {
@@ -80,6 +82,7 @@ class _CreatePlaceScreenState extends State<CreatePlaceScreen> {
   double? _number(String value) =>
       double.tryParse(value.trim().replaceAll(',', '.'));
 
+  // Depois de validar o formulário, cadastro o lugar e envio a foto para a galeria dele.
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     final photo = _photo;
@@ -89,7 +92,7 @@ class _CreatePlaceScreenState extends State<CreatePlaceScreen> {
     }
     setState(() => _busy = true);
     try {
-      // Keep the created ID so a photo retry does not duplicate the place.
+      // Guardo o ID para reenviar só a foto se o envio falhar depois do cadastro.
       _createdId ??= await widget.api.createPlace(
         widget.token,
         _name.text.trim(),

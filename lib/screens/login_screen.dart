@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../controllers/session_controller.dart';
 import '../services/guide_api.dart';
-import 'explore_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -29,6 +28,7 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  // O formulário usa a API para criar a conta ou entrar. O botão Google vai pelo Firebase.
   Future<void> _submit({bool google = false}) async {
     if (_busy || (!google && !_form.currentState!.validate())) return;
     final session = context.read<SessionController>();
@@ -100,9 +100,21 @@ class _LoginScreenState extends State<LoginScreen> {
     appBar: AppBar(
       title: Text(_register ? 'Criar conta' : 'Guia Turístico Itália'),
     ),
+    // A imagem do guia fica no rodapé da tela de entrada.
+    bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom == 0
+        ? SizedBox(
+            height: 165,
+            child: Image.asset(
+              'bancoimagens/rodapeguiaitalia.png',
+              width: double.infinity,
+              fit: BoxFit.cover,
+              alignment: Alignment.bottomCenter,
+            ),
+          )
+        : null,
     body: SafeArea(
       child: ListView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
         children: [
           Form(
             key: _form,
@@ -161,23 +173,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       : () => setState(() => _register = !_register),
                   child: Text(_register ? 'Voltar para entrar' : 'Criar conta'),
                 ),
-                if (!_register)
-                  TextButton(
-                    onPressed: _busy
-                        ? null
-                        : () => Navigator.push<void>(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const ExploreScreen(),
-                            ),
-                          ),
-                    child: const Text('Explorar como visitante'),
-                  ),
                 if (_busy) const LinearProgressIndicator(),
               ],
             ),
           ),
-          Image.asset('bancoimagens/rodapeguiaitalia.png', fit: BoxFit.contain),
         ],
       ),
     ),

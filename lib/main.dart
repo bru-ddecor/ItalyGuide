@@ -35,6 +35,7 @@ class MyApp extends StatelessWidget {
 
           themeMode: themeController.temaAtual,
 
+          // Depois de restaurar a sessão, escolho entre a entrada e a tela inicial.
           home: Consumer<SessionController>(
             builder: (context, session, _) {
               if (session.loading) {

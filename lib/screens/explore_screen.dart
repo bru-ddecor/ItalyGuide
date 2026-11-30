@@ -17,10 +17,9 @@ import '../widgets/place_photo.dart';
 import 'create_place_screen.dart';
 
 class ExploreScreen extends StatefulWidget {
-  const ExploreScreen({super.key, this.initialCategory, this.initialCity});
+  const ExploreScreen({super.key, this.initialCategory});
 
   final String? initialCategory;
-  final String? initialCity;
 
   @override
   State<ExploreScreen> createState() => _ExploreScreenState();
@@ -29,7 +28,6 @@ class ExploreScreen extends StatefulWidget {
 class _ExploreScreenState extends State<ExploreScreen> {
   static const _italy = LatLng(42.8, 12.5);
   final _map = MapController();
-  final _search = TextEditingController();
   SharedPreferencesAsync get _prefs => SharedPreferencesAsync();
   List<Place> _places = [];
   List<Category> _categories = [];
@@ -47,6 +45,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   bool? _deviceFlat;
 
   SessionController get _session => context.read<SessionController>();
+  // No login Google, guardo os favoritos no aparelho usando o ID da conta do Firebase.
   String? get _localFavoritesKey {
     final uid = _session.googleUser?.uid;
     return uid == null ? null : 'favorites_google_$uid';
@@ -55,7 +54,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
   @override
   void initState() {
     super.initState();
-    _search.text = widget.initialCity ?? '';
     _load(initial: true);
   }
 
@@ -63,10 +61,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
   void dispose() {
     _sensor?.cancel();
     _map.dispose();
-    _search.dispose();
     super.dispose();
   }
 
+  // Carrego lugares, categorias e favoritos sem bloquear a tela durante as requisições.
   Future<void> _load({bool initial = false}) async {
     setState(() {
       _loading = true;
@@ -91,9 +89,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
               final desired = widget.initialCategory?.toLowerCase();
               for (final item in categories) {
                 if (item.name.toLowerCase() == desired) _category = item.id;
-              }
-              if (_category == null && desired != null) {
-                _search.text = widget.initialCategory!;
               }
             }
           });
@@ -123,14 +118,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
     if (mounted) setState(() => _loading = false);
   }
 
+  // Aplico os mesmos filtros à lista e aos marcadores do mapa.
   List<Place> get _visiblePlaces {
-    final query = _search.text.trim().toLowerCase();
     return _places.where((place) {
       return (_category == null || place.categoryId == _category) &&
-          (!_favoritesOnly || _favorites.contains(place.id)) &&
-          '${place.name} ${place.description} ${place.category}'
-              .toLowerCase()
-              .contains(query);
+          (!_favoritesOnly || _favorites.contains(place.id));
     }).toList();
   }
 
@@ -140,6 +132,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
+  // Uso a API para favoritar quando tenho o token dela. Na sessão Google, salvo no aparelho.
   Future<void> _toggleFavorite(Place place) async {
     final token = _session.token;
     final key = _localFavoritesKey;
@@ -174,6 +167,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     }
   }
 
+  // Guardo a posição para desenhar o marcador do usuário e centralizar o mapa.
   Future<void> _locate() async {
     setState(() => _locating = true);
     try {
@@ -198,6 +192,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     _message('Acelerômetro indisponível neste dispositivo.');
   }
 
+  // Leio o eixo Z do acelerômetro para indicar a inclinação. Cancelo a leitura ao desligar.
   void _toggleSensor() {
     if (_sensor != null) {
       _sensor!.cancel();
@@ -220,6 +215,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     }
   }
 
+  // O cadastro precisa do token da API. Ao voltar, atualizo a lista e o mapa.
   Future<void> _create() async {
     final token = _session.token;
     if (token == null) {
@@ -239,6 +235,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     if (mounted) await _load();
   }
 
+  // Envio as coordenadas do lugar ao Google Maps, que calcula a rota.
   Future<void> _directions(Place place) async {
     try {
       final uri = Uri.https('www.google.com', '/maps/dir/', {
@@ -247,11 +244,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
       });
       if (await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
     } on Exception {
-      // The error is presented in the guide.
+      // Mostro uma mensagem na tela se o aplicativo de navegação não abrir.
     }
     if (mounted) _message('Não foi possível abrir a navegação.');
   }
 
+  // Envio nome, descrição e link ao menu de compartilhamento do celular.
   Future<void> _share(Place place, BuildContext buttonContext) async {
     final coordinates = place.coordinates;
     final text = [
@@ -276,6 +274,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     }
   }
 
+  // Abro os detalhes do lugar e deixo as fotos deslizarem na galeria.
   void _showPlace(Place place) {
     showModalBottomSheet<void>(
       context: context,
@@ -329,6 +328,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     );
   }
 
+  // O OpenStreetMap fornece o mapa. Desenho os lugares com coordenadas válidas e a posição do usuário.
   Widget _buildMap(List<Place> places) {
     final markers = places.where((place) => place.position != null).toList();
     final points = markers.map((place) => place.position!).toList();
@@ -470,22 +470,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
               padding: const EdgeInsets.all(12),
               child: Column(
                 children: [
-                  TextField(
-                    controller: _search,
-                    decoration: InputDecoration(
-                      labelText: 'Buscar lugares',
-                      prefixIcon: const Icon(Icons.search),
-                      suffixIcon: IconButton(
-                        tooltip: 'Limpar busca',
-                        onPressed: () {
-                          _search.clear();
-                          setState(() {});
-                        },
-                        icon: const Icon(Icons.clear),
-                      ),
-                    ),
-                    onChanged: (_) => setState(() {}),
-                  ),
                   Row(
                     children: [
                       Expanded(

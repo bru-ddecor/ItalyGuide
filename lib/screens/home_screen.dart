@@ -4,6 +4,7 @@ import 'package:italyguide/controllers/theme_controller.dart';
 
 import '../controllers/session_controller.dart';
 import 'explore_screen.dart';
+import '../themes/app_theme.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,18 +14,20 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final Color vinho = const Color.fromARGB(255, 122, 6, 41);
-  final Color vinhoClaro = const Color.fromARGB(255, 155, 6, 51);
+  final Color vinho = AppTheme.vinho;
+  final Color vinhoClaro = AppTheme.vinhoClaro;
 
-  void _explore({String? category, String? city}) {
+  // Abro o catálogo e passo a categoria quando entro por um dos cards.
+  void _explore({String? category}) {
     Navigator.push<void>(
       context,
       MaterialPageRoute(
-        builder: (_) => ExploreScreen(initialCategory: category, initialCity: city),
+        builder: (_) => ExploreScreen(initialCategory: category),
       ),
     );
   }
 
+  // Encerro a sessão para voltar à tela de entrada.
   Future<void> _logout() async {
     try {
       await context.read<SessionController>().logout();
@@ -399,7 +402,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
     // HOVER 
     return HoverCard(
-      onTap: () => _explore(city: cidade),
       child: Card(
         margin: EdgeInsets.zero,
         elevation: 0,
@@ -494,12 +496,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class HoverCard extends StatefulWidget {
   final Widget child;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const HoverCard({
     super.key,
     required this.child,
-    required this.onTap,
+    this.onTap,
   });
 
   @override
