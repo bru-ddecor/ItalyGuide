@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:italyguide/controllers/theme_controller.dart';
 
+import '../controllers/session_controller.dart';
+import 'explore_screen.dart';
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -12,6 +15,27 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final Color vinho = const Color.fromARGB(255, 122, 6, 41);
   final Color vinhoClaro = const Color.fromARGB(255, 155, 6, 51);
+
+  void _explore({String? category, String? city}) {
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ExploreScreen(initialCategory: category, initialCity: city),
+      ),
+    );
+  }
+
+  Future<void> _logout() async {
+    try {
+      await context.read<SessionController>().logout();
+    } on Exception {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Não foi possível sair. Tente novamente.')),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +57,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
         // BOTÃO PARA ALTERAR TEMA
         actions: [
+          IconButton(
+            tooltip: 'Sair',
+            onPressed: _logout,
+            icon: const Icon(Icons.logout),
+          ),
           Consumer<ThemeController>(
             builder: (context, themeController, child) {
               return IconButton(
@@ -79,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.15),
+                        color: Colors.black.withValues(alpha: 0.15),
                         blurRadius: 10,
                         offset: const Offset(0, 5),
                       ),
@@ -142,7 +171,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: Theme.of(context)
                         .colorScheme
                         .onSurface
-                        .withOpacity(0.7),
+                        .withValues(alpha: 0.7),
                   ),
                 ),
 
@@ -261,9 +290,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
 
-                    onPressed: () {
-                      debugPrint("Explorar Itália");
-                    },
+                    onPressed: _explore,
 
                     icon: const Icon(Icons.explore),
 
@@ -298,6 +325,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     // HOVER
     return HoverCard(
+      onTap: () => _explore(category: titulo == 'Pontos turísticos' ? 'Points' : titulo),
       child: Card(
         margin: EdgeInsets.zero,
         elevation: 0,
@@ -349,7 +377,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   color: Theme.of(context)
                       .colorScheme
                       .onSurface
-                      .withOpacity(0.65),
+                      .withValues(alpha: 0.65),
                 ),
               ),
             ],
@@ -371,6 +399,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     // HOVER 
     return HoverCard(
+      onTap: () => _explore(city: cidade),
       child: Card(
         margin: EdgeInsets.zero,
         elevation: 0,
@@ -392,7 +421,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 height: 55,
 
                 decoration: BoxDecoration(
-                  color: vinhoClaro.withOpacity(0.10),
+                  color: vinhoClaro.withValues(alpha: 0.10),
 
                   borderRadius:
                       BorderRadius.circular(15),
@@ -436,7 +465,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         color: Theme.of(context)
                             .colorScheme
                             .onSurface
-                            .withOpacity(0.70),
+                            .withValues(alpha: 0.70),
 
                         height: 1.3,
                       ),
@@ -465,10 +494,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class HoverCard extends StatefulWidget {
   final Widget child;
+  final VoidCallback onTap;
 
   const HoverCard({
     super.key,
     required this.child,
+    required this.onTap,
   });
 
   @override
@@ -535,8 +566,8 @@ class _HoverCardState extends State<HoverCard> {
             // sombra aumenta no hover
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(
-                  estaComMouse ? 0.22 : 0.08,
+                color: Colors.black.withValues(
+                  alpha: estaComMouse ? 0.22 : 0.08,
                 ),
 
                 blurRadius:
@@ -550,7 +581,14 @@ class _HoverCardState extends State<HoverCard> {
             ],
           ),
 
-          child: widget.child,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(18),
+              onTap: widget.onTap,
+              child: widget.child,
+            ),
+          ),
         ),
       ),
     );

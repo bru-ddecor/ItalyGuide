@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'controllers/session_controller.dart';
+import 'screens/home_screen.dart';
+
 import 'package:italyguide/screens/login_screen.dart';
 import 'package:italyguide/themes/app_theme.dart';
 import 'package:italyguide/controllers/theme_controller.dart';
 
 void main() {
   runApp(
-    ChangeNotifierProvider(
-      create: (context) => ThemeController(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ThemeController()),
+        ChangeNotifierProvider(create: (_) => SessionController()..restore()),
+      ],
       child: const MyApp(),
     ),
   );
@@ -24,14 +30,23 @@ class MyApp extends StatelessWidget {
         return MaterialApp(
           title: 'Italy Guide',
 
-          
           theme: AppTheme.lightTheme(),
           darkTheme: AppTheme.darkTheme(),
 
-          
           themeMode: themeController.temaAtual,
 
-          home: const LoginScreen(),
+          home: Consumer<SessionController>(
+            builder: (context, session, _) {
+              if (session.loading) {
+                return const Scaffold(
+                  body: Center(child: CircularProgressIndicator()),
+                );
+              }
+              return session.signedIn
+                  ? const HomeScreen()
+                  : const LoginScreen();
+            },
+          ),
         );
       },
     );
