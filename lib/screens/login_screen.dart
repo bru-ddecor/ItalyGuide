@@ -30,9 +30,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
   // O formulário usa a API para criar a conta ou entrar. O botão Google vai pelo Firebase.
   Future<void> _submit({bool google = false}) async {
+    // O || significa “ou” e o && significa “e”. Paro se já estou enviando
+    // ou se escolhi o formulário e ele está inválido. No login Google, pulo essa validação.
     if (_busy || (!google && !_form.currentState!.validate())) return;
     final session = context.read<SessionController>();
     setState(() => _busy = true);
+    // Tento entrar ou criar a conta. Se der erro, trato no catch e mostro uma mensagem.
+    // No finally, encerro o carregamento se a tela ainda estiver aberta.
     try {
       if (google) {
         await session.loginWithGoogle();
